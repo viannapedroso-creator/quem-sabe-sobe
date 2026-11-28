@@ -33,11 +33,11 @@
  },
  "explica_3": {
   "texto": "Acertou, ganhou pontos. Quem acerta mais rápido leva um bônus.",
-  "enviado": "[happy] Acertou, ganhou pontos. Quem acerta mais rápido leva um bônus.",
+  "enviado": "[happy] Acertou ganhou pontos! Quem acerta mais rápido leva um bônus.",
   "arquivo": "fixas/explica_3.mp3",
   "modelo": "eleven_v4",
   "voz": "HReOQZPV9tH5iTEnSbGo",
-  "em": "2026-11-27T14:25:14.102Z"
+  "em": "2026-11-28T20:07:15.610Z"
  },
  "explica_4": {
   "texto": "E dá para atrapalhar os outros com poderes.",
@@ -15478,5 +15478,101 @@
   "modelo": "eleven_v4",
   "voz": "HReOQZPV9tH5iTEnSbGo",
   "em": "2026-11-27T20:19:35.824Z"
+ },
+ "ranking_continua_bombeiro": {
+  "texto": "Olha o ranking! O Bombeiro continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Bombeiro continua na frente!",
+  "arquivo": "personagens/ranking_continua_bombeiro.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:16.756Z"
+ },
+ "ranking_continua_astronauta": {
+  "texto": "Olha o ranking! O Astronauta continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Astronauta continua na frente!",
+  "arquivo": "personagens/ranking_continua_astronauta.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:17.703Z"
+ },
+ "ranking_continua_marinheiro": {
+  "texto": "Olha o ranking! O Marinheiro continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Marinheiro continua na frente!",
+  "arquivo": "personagens/ranking_continua_marinheiro.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:18.746Z"
+ },
+ "ranking_continua_cowboy": {
+  "texto": "Olha o ranking! O Cowboy continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Cowboy continua na frente!",
+  "arquivo": "personagens/ranking_continua_cowboy.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:19.634Z"
+ },
+ "ranking_continua_vaca": {
+  "texto": "Olha o ranking! A Vaca continua na frente!",
+  "enviado": "[excited] Olha o ranking! A Vaca continua na frente!",
+  "arquivo": "personagens/ranking_continua_vaca.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:20.590Z"
+ },
+ "ranking_continua_hotdog": {
+  "texto": "Olha o ranking! O Cachorro-Quente continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Cachorro-Quente continua na frente!",
+  "arquivo": "personagens/ranking_continua_hotdog.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:21.545Z"
+ },
+ "ranking_continua_cientista": {
+  "texto": "Olha o ranking! A Cientista continua na frente!",
+  "enviado": "[excited] Olha o ranking! A Cientista continua na frente!",
+  "arquivo": "personagens/ranking_continua_cientista.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:22.596Z"
+ },
+ "ranking_continua_roqueira": {
+  "texto": "Olha o ranking! A Roqueira continua na frente!",
+  "enviado": "[excited] Olha o ranking! A Roqueira continua na frente!",
+  "arquivo": "personagens/ranking_continua_roqueira.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:23.763Z"
+ },
+ "ranking_continua_dinossauro": {
+  "texto": "Olha o ranking! O Dinossauro continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Dinossauro continua na frente!",
+  "arquivo": "personagens/ranking_continua_dinossauro.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:24.791Z"
+ },
+ "ranking_continua_coxinha": {
+  "texto": "Olha o ranking! A Coxinha continua na frente!",
+  "enviado": "[excited] Olha o ranking! A Coxinha continua na frente!",
+  "arquivo": "personagens/ranking_continua_coxinha.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:25.783Z"
+ },
+ "ranking_continua_mergulhador": {
+  "texto": "Olha o ranking! O Mergulhador continua na frente!",
+  "enviado": "[excited] Olha o ranking! O Mergulhador continua na frente!",
+  "arquivo": "personagens/ranking_continua_mergulhador.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:26.836Z"
+ },
+ "ranking_continua_vovo": {
+  "texto": "Olha o ranking! A Vovó continua na frente!",
+  "enviado": "[excited] Olha o ranking! A Vovó continua na frente!",
+  "arquivo": "personagens/ranking_continua_vovo.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-11-28T20:07:28.015Z"
  }
 }

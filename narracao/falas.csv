@@ -15,7 +15,7 @@ sala_chegou_mergulhador,personagens,"Chegou… o Mergulhador!",32,sim,personagen
 sala_chegou_vovo,personagens,"Chegou… a Vovó!",25,sim,personagens/sala_chegou_vovo.mp3
 explica_1,fixas,"É assim que se joga! Prestem atenção, que eu só explico uma vez.",80,sim,fixas/explica_1.mp3
 explica_2,fixas,"Eu leio a pergunta, e vocês têm quinze segundos para responder no celular.",83,sim,fixas/explica_2.mp3
-explica_3,fixas,"Acertou, ganhou pontos. Quem acerta mais rápido leva um bônus.",70,sim,fixas/explica_3.mp3
+explica_3,fixas,"Acertou, ganhou pontos. Quem acerta mais rápido leva um bônus.",69,sim,fixas/explica_3.mp3
 explica_4,fixas,"E dá para atrapalhar os outros com poderes.",59,sim,fixas/explica_4.mp3
 explica_5,fixas,"Na final, os pontos viram degraus. Quem chegar ao topo vence! Quem sabe… SOBE!",99,sim,fixas/explica_5.mp3
 rodada_1,numeros,"Rodada um! Qual vai ser a categoria? Votem no celular!",64,sim,numeros/rodada_1.mp3
@@ -163,6 +163,18 @@ ranking_frente_coxinha,personagens,"Olha o ranking! Na frente está… a Coxinha
 ranking_frente_mergulhador,personagens,"Olha o ranking! Na frente está… o Mergulhador!",56,sim,personagens/ranking_frente_mergulhador.mp3
 ranking_frente_vovo,personagens,"Olha o ranking! Na frente está… a Vovó!",49,sim,personagens/ranking_frente_vovo.mp3
 ranking_empate,fixas,"Olha o ranking! Empate na frente!",45,sim,fixas/ranking_empate.mp3
+ranking_continua_bombeiro,personagens,"Olha o ranking! O Bombeiro continua na frente!",56,sim,personagens/ranking_continua_bombeiro.mp3
+ranking_continua_astronauta,personagens,"Olha o ranking! O Astronauta continua na frente!",58,sim,personagens/ranking_continua_astronauta.mp3
+ranking_continua_marinheiro,personagens,"Olha o ranking! O Marinheiro continua na frente!",58,sim,personagens/ranking_continua_marinheiro.mp3
+ranking_continua_cowboy,personagens,"Olha o ranking! O Cowboy continua na frente!",54,sim,personagens/ranking_continua_cowboy.mp3
+ranking_continua_vaca,personagens,"Olha o ranking! A Vaca continua na frente!",52,sim,personagens/ranking_continua_vaca.mp3
+ranking_continua_hotdog,personagens,"Olha o ranking! O Cachorro-Quente continua na frente!",63,sim,personagens/ranking_continua_hotdog.mp3
+ranking_continua_cientista,personagens,"Olha o ranking! A Cientista continua na frente!",57,sim,personagens/ranking_continua_cientista.mp3
+ranking_continua_roqueira,personagens,"Olha o ranking! A Roqueira continua na frente!",56,sim,personagens/ranking_continua_roqueira.mp3
+ranking_continua_dinossauro,personagens,"Olha o ranking! O Dinossauro continua na frente!",58,sim,personagens/ranking_continua_dinossauro.mp3
+ranking_continua_coxinha,personagens,"Olha o ranking! A Coxinha continua na frente!",55,sim,personagens/ranking_continua_coxinha.mp3
+ranking_continua_mergulhador,personagens,"Olha o ranking! O Mergulhador continua na frente!",59,sim,personagens/ranking_continua_mergulhador.mp3
+ranking_continua_vovo,personagens,"Olha o ranking! A Vovó continua na frente!",52,sim,personagens/ranking_continua_vovo.mp3
 reacao_ok_1,reacoes,"Isso aí!",16,sim,reacoes/reacao_ok_1.mp3
 reacao_ok_2,reacoes,"Mandaram bem!",21,sim,reacoes/reacao_ok_2.mp3
 reacao_ok_3,reacoes,"Acertaram em cheio!",27,sim,reacoes/reacao_ok_3.mp3
