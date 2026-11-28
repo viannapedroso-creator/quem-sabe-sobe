@@ -86,7 +86,7 @@
     }
   }
   function calar() {
-    try { if (tocando) { tocando.pause(); tocando.onended = null; tocando = null; } } catch (e) {}
+    try { if (tocando) { const a = tocando; tocando = null; a.pause(); a.onended = null; if (a._fim) a._fim(); } } catch (e) {}
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   }
   function falarNavegador(texto) {
@@ -112,10 +112,17 @@
     return new Promise((ok) => {
       calar();
       const a = new Audio(AUDIO_BASE + arq); tocando = a;
-      let feito = false; const fim = () => { if (feito) return; feito = true; if (tocando === a) tocando = null; ok(); };
+      let feito = false; const fim = () => { if (feito) return; feito = true; if (tocando === a) tocando = null; ok(); }; a._fim = fim;
       a.onended = fim;
-      a.onerror = () => { if (!feito) { feito = true; falarNavegador(texto).then(ok); } };
-      a.play().catch(() => { if (!feito) { feito = true; falarNavegador(texto).then(ok); } });
+      // Voz do navegador só quando o arquivo falha de verdade. Se a fala foi interrompida de propósito
+      // (outra fala começou, calar() ou pausa), não lê o texto com a voz do navegador.
+      const reserva = () => {
+        if (feito) return;
+        if (tocando !== a) { fim(); return; }
+        feito = true; if (tocando === a) tocando = null; falarNavegador(texto).then(ok);
+      };
+      a.onerror = reserva;
+      a.play().catch((e) => { if (e && e.name === 'AbortError') { if (tocando !== a) fim(); return; } reserva(); });
       esperaJogo(20000).then(fim);
     });
   }

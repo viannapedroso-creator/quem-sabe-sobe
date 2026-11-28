@@ -936,7 +936,7 @@
       return liderAntes;
     }
     if (liderAntes && liderAntes !== lider.pid && lider.pontos > 0) { await diz(reacao('virada')); if (!vivo()) return lider.pid; }
-    await diz(T('ranking_frente', lider.char));
+    await diz(T(liderAntes === lider.pid ? 'ranking_continua' : 'ranking_frente', lider.char));
     await espera(1200);
     return lider.pid;
   }

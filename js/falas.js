@@ -64,6 +64,7 @@
     ['pontos_explica', 'fixas', 'Quem acertou ganha pontos, e quem respondeu mais rápido ganha bônus!'],
     ['ranking_frente', 'personagens', (p) => `Olha o ranking! Na frente está… ${P(p).fala}!`, ['personagem']],
     ['ranking_empate', 'fixas', 'Olha o ranking! Empate na frente!'],
+    ['ranking_continua', 'personagens', (p) => `Olha o ranking! ${cap(P(p).fala)} continua na frente!`, ['personagem']],
     // Reações (sorteadas)
     ['reacao_ok_1', 'reacoes', 'Isso aí!'], ['reacao_ok_2', 'reacoes', 'Mandaram bem!'], ['reacao_ok_3', 'reacoes', 'Acertaram em cheio!'],
     ['reacao_erro_1', 'reacoes', 'Ih, essa foi difícil!'], ['reacao_erro_2', 'reacoes', 'Quase!'], ['reacao_erro_3', 'reacoes', 'Ninguém esperava essa!'],
