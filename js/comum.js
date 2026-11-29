@@ -50,7 +50,13 @@
   // Narração: toca o áudio gravado da fala (audio/manifest.json liga o texto ao arquivo);
   // se a fala ainda não foi gravada, usa a voz do navegador.
   const AUDIO_BASE = (document.currentScript && document.currentScript.src || '').replace(/js\/comum\.js.*$/, '') + 'audio/';
-  let manifesto = null, tocando = null;
+  let manifesto = null, tocando = null, vezVoz = 0;
+  // iPad/iPhone: o Safari só deixa tocar um elemento de áudio que já tocou dentro de um toque na tela.
+  // Por isso a voz e a música usam elementos fixos, liberados no primeiro toque (liberarAudio, mais abaixo).
+  const vozEl = new Audio(); vozEl.preload = 'auto';
+  const musEls = [new Audio(), new Audio()]; musEls.forEach((a) => { a.loop = true; a.preload = 'auto'; });
+  // iOS 17+: trata o jogo como reprodução de mídia, para tocar mesmo com o iPad no silencioso
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const chave = (t) => String(t).normalize('NFC').replace(/\s+/g, ' ').trim();
   function carregarAudios() {
     if (manifesto) return Promise.resolve(manifesto);
@@ -81,12 +87,12 @@
       totalPausado += Date.now() - pausadoEm; pausadoEm = 0;
       try { if (tocando) tocando.play().catch(() => {}); } catch (e) {}
       try { window.speechSynthesis && window.speechSynthesis.resume(); } catch (e) {}
-      try { if (musicaAtual) musicaAtual.play().catch(() => {}); } catch (e) {}
+      try { const m = musicaAtual; if (m) m.play().then(() => { if (musicaAtual === m && nivel(m) < 0.01) fade(m, falando ? VOL_FALANDO : VOL_MUSICA, 1200); }).catch(() => {}); } catch (e) {}
       try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {}
     }
   }
   function calar() {
-    try { if (tocando) { const a = tocando; tocando = null; a.pause(); a.onended = null; if (a._fim) a._fim(); } } catch (e) {}
+    try { if (tocando) { const a = tocando; tocando = null; a.pause(); a.onended = null; a.onerror = null; const f = a._fim; a._fim = null; if (f) f(); } } catch (e) {}
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   }
   function falarNavegador(texto) {
@@ -111,18 +117,30 @@
     if (!arq) return falarNavegador(texto);
     return new Promise((ok) => {
       calar();
-      const a = new Audio(AUDIO_BASE + arq); tocando = a;
-      let feito = false; const fim = () => { if (feito) return; feito = true; if (tocando === a) tocando = null; ok(); }; a._fim = fim;
-      a.onended = fim;
+      const a = vozEl, meu = ++vezVoz; tocando = a;
+      let feito = false;
+      const fim = () => {
+        if (feito) return; feito = true;
+        if (vezVoz === meu && tocando === a) { tocando = null; a.onended = null; a.onerror = null; a._fim = null; }
+        ok();
+      };
+      a._fim = fim; a.onended = fim;
       // Voz do navegador só quando o arquivo falha de verdade. Se a fala foi interrompida de propósito
       // (outra fala começou, calar() ou pausa), não lê o texto com a voz do navegador.
-      const reserva = () => {
+      // Se o navegador bloqueou o som (falta um toque na tela), avisa na TV e espera o tempo da fala.
+      const reserva = (bloqueado) => {
         if (feito) return;
-        if (tocando !== a) { fim(); return; }
-        feito = true; if (tocando === a) tocando = null; falarNavegador(texto).then(ok);
+        if (vezVoz !== meu || tocando !== a) { fim(); return; }
+        if (bloqueado) { avisarBloqueio(); esperaJogo(Math.min(9000, 1200 + texto.length * 55)).then(fim); return; }
+        feito = true; tocando = null; a.onended = null; a.onerror = null; a._fim = null;
+        falarNavegador(texto).then(ok);
       };
-      a.onerror = reserva;
-      a.play().catch((e) => { if (e && e.name === 'AbortError') { if (tocando !== a) fim(); return; } reserva(); });
+      a.onerror = () => reserva(false);
+      a.src = AUDIO_BASE + arq;
+      a.play().catch((e) => {
+        if (e && e.name === 'AbortError') { if (vezVoz !== meu || tocando !== a) fim(); return; }
+        reserva(!!(e && e.name === 'NotAllowedError'));
+      });
       esperaJogo(20000).then(fim);
     });
   }
@@ -166,20 +184,43 @@
   // Música de fundo: uma de cada vez, em loop, com troca suave e volume baixo quando a Coruja fala
   const VOL_MUSICA = 0.32, VOL_FALANDO = 0.1;
   let musicaAtual = null, musicaId = null, falando = false;
+  // Volume da música: no iPad o volume do elemento não muda por código, então a música passa
+  // por um ganho do WebAudio (quando existe) e o volume é controlado ali.
+  const ganhos = new Map();
+  function rotear(a) {
+    if (ganhos.has(a)) return ganhos.get(a);
+    let g = null;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      g = ctx.createGain(); g.gain.value = 0;
+      ctx.createMediaElementSource(a).connect(g).connect(ctx.destination); a.volume = 1;
+    } catch (e) { g = null; }
+    ganhos.set(a, g); return g;
+  }
+  function nivel(a, v) { const g = ganhos.get(a); if (v === undefined) return g ? g.gain.value : a.volume; if (g) g.gain.value = v; else a.volume = v; }
   function fade(a, ate, ms, fim) {
-    const ini = a.volume, t0 = performance.now();
-    const passo = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, ini + (ate - ini) * k)); if (k < 1) requestAnimationFrame(passo); else if (fim) fim(); };
+    const ini = nivel(a), t0 = performance.now(), id = (a._fade = (a._fade || 0) + 1);
+    const passo = () => {
+      if (a._fade !== id) return;
+      const k = Math.min(1, (performance.now() - t0) / ms); nivel(a, Math.max(0, Math.min(1, ini + (ate - ini) * k)));
+      if (k < 1) requestAnimationFrame(passo); else if (fim) fim();
+    };
     requestAnimationFrame(passo);
   }
   function musica(id) {
     if (id === musicaId) return;
     const velha = musicaAtual; musicaId = id; musicaAtual = null;
-    if (velha) fade(velha, 0, 900, () => velha.pause());
+    if (velha) { velha._bloqueado = false; fade(velha, 0, 900, () => velha.pause()); }
     if (!id) return;
     carregarSons().then((ids) => {
       if (musicaId !== id || !ids.includes(id)) return;
-      const a = new Audio(AUDIO_BASE + 'sons/' + id + '.mp3'); a.loop = true; a.volume = 0;
-      musicaAtual = a; a.play().then(() => fade(a, falando ? VOL_FALANDO : VOL_MUSICA, 1200)).catch(() => {});
+      const a = musEls[0] === velha ? musEls[1] : musEls[0];
+      a._fade = (a._fade || 0) + 1; rotear(a); nivel(a, 0);
+      a.src = AUDIO_BASE + 'sons/' + id + '.mp3'; a._bloqueado = false;
+      musicaAtual = a;
+      if (estaPausado()) return;
+      a.play().then(() => { if (musicaAtual === a) fade(a, falando ? VOL_FALANDO : VOL_MUSICA, 1200); })
+        .catch((e) => { if (e && e.name === 'NotAllowedError' && musicaAtual === a) { a._bloqueado = true; avisarBloqueio(); } });
     });
   }
   function abaixarMusica(sim) {
@@ -205,6 +246,35 @@
       });
     } catch (e) {}
   }
+
+  // ---------- Liberação do som (iPad/iPhone e navegadores que bloqueiam som sem toque) ----------
+  const SILENCIO = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YZABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  const avisosSom = []; let somBloqueado = false, vozLiberada = false;
+  function avisarBloqueio() { if (somBloqueado) return; somBloqueado = true; avisosSom.forEach((f) => { try { f(true); } catch (e) {} }); }
+  function aoSomBloqueado(f) { avisosSom.push(f); if (somBloqueado) f(true); }
+  function liberarAudio() {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state !== 'running' && !estaPausado()) ctx.resume();
+      const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0);
+    } catch (e) {}
+    [vozEl].concat(musEls).forEach((a) => {
+      if (a._bloqueado && a === musicaAtual) {
+        a._bloqueado = false;
+        if (!estaPausado()) a.play().then(() => { a._liberado = true; if (musicaAtual === a) fade(a, falando ? VOL_FALANDO : VOL_MUSICA, 1200); }).catch(() => {});
+        return;
+      }
+      if (a._liberado || !a.paused || a === tocando || a === musicaAtual) return;
+      const antes = a.getAttribute('src');
+      a.src = SILENCIO;
+      a.play().then(() => { a._liberado = true; if (a.getAttribute('src') === SILENCIO) { a.pause(); if (antes) a.src = antes; else a.removeAttribute('src'); } }).catch(() => {});
+    });
+    if (!vozLiberada && window.speechSynthesis && !window.speechSynthesis.speaking) {
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); vozLiberada = true; } catch (e) {}
+    }
+    if (somBloqueado) { somBloqueado = false; avisosSom.forEach((f) => { try { f(false); } catch (e) {} }); }
+  }
+  ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, liberarAudio, true));
 
   // ---------- Regras combinadas no quadro de telas ----------
   const TEMPO_RESPOSTA = 15000, TEMPO_VOTO = 15000, RODADAS = 10, RODADA_ASSOCIACAO = 6;
@@ -307,5 +377,5 @@
 
   carregarSons();
   window.QSS = {
-    agora, esperaJogo, pausar, estaPausado, USOS_PODER, PODERES, RODADAS_SEM_PODER, poder, imgPoder, PERSONAGENS, MAX_JOGADORES, TEMPO_RESPOSTA, TEMPO_VOTO, RODADAS, RODADA_ASSOCIACAO, NUMEROS, CATEGORIAS, ALTS, novoCodigo, limparCodigo, limparNome, uid, esc, img, pers, configurado, conectar, falar, calar, carregarAudios, sfx, musica, pontos, categoria, iconeCat, forma, relogio, caber, fmt };
+    agora, esperaJogo, pausar, estaPausado, USOS_PODER, PODERES, RODADAS_SEM_PODER, poder, imgPoder, PERSONAGENS, MAX_JOGADORES, TEMPO_RESPOSTA, TEMPO_VOTO, RODADAS, RODADA_ASSOCIACAO, NUMEROS, CATEGORIAS, ALTS, novoCodigo, limparCodigo, limparNome, uid, esc, img, pers, configurado, conectar, falar, calar, carregarAudios, sfx, musica, aoSomBloqueado, liberarAudio, pontos, categoria, iconeCat, forma, relogio, caber, fmt };
 })();

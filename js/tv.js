@@ -132,6 +132,9 @@
     $('bPausa').innerHTML = ICONE_PAUSA;
     $('bPausa').addEventListener('click', () => alternarPausa());
     $('pausaTela').addEventListener('click', () => alternarPausa(false));
+    // Som bloqueado pelo navegador (iPad, iPhone): aviso na TV até alguém tocar na tela
+    Q.aoSomBloqueado((sim) => $('somAviso').classList.toggle('oculto', !sim));
+    $('somAviso').addEventListener('click', (e) => { e.stopPropagation(); Q.liberarAudio(); });
   });
   document.addEventListener('keydown', (e) => {
     if ((e.code === 'Space' || e.key === 'p' || e.key === 'P') && (podePausar() || Q.estaPausado()) && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); alternarPausa(); }
