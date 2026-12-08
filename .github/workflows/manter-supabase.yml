@@ -1,0 +1,37 @@
+# Mantém o projeto do Supabase acordado.
+# No plano gratuito, o Supabase pausa o projeto depois de ~7 dias sem uso, e aí TV e celulares não se conectam.
+# Este workflow faz uma consulta leve a cada 3 dias. Usa só a chave publicável que já está em js/config.js.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: '17 12 */3 * *'   # a cada 3 dias, 09:17 de Brasília
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar o Supabase
+        run: |
+          URL=$(grep -oE "supabaseUrl: *'[^']+'" js/config.js | sed -E "s/.*'([^']+)'/\1/")
+          KEY=$(grep -oE "supabaseKey: *'[^']+'" js/config.js | sed -E "s/.*'([^']+)'/\1/")
+          echo "Projeto: $URL"
+          ok=0
+          # Tabela "ping" (consulta de verdade no banco). Veja o SQL no fim deste arquivo.
+          c=$(curl -s -o /tmp/r.txt -w '%{http_code}' "$URL/rest/v1/ping?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "rest/v1/ping -> $c $(head -c 200 /tmp/r.txt)"; [ "$c" = "200" ] && ok=1
+          c=$(curl -s -o /dev/null -w '%{http_code}' "$URL/auth/v1/health" -H "apikey: $KEY")
+          echo "auth/v1/health -> $c"
+          c=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "rest/v1/ -> $c"
+          if [ "$ok" != "1" ]; then
+            echo "::warning::A consulta à tabela ping não respondeu 200. Se o projeto estiver pausado, restaure no painel do Supabase. Se a tabela não existir, rode o SQL do fim deste arquivo."
+          fi
+
+# SQL para criar a tabela ping (rodar uma vez no SQL Editor do Supabase):
+#   create table if not exists public.ping (id int primary key);
+#   insert into public.ping values (1) on conflict do nothing;
+#   alter table public.ping enable row level security;
+#   create policy "leitura publica" on public.ping for select using (true);
