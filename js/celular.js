@@ -68,12 +68,21 @@
       if (st === 'SUBSCRIBED') { status(''); rede.enviar('entrar', { pid, nome: n }); }
       else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') status('Reconectando…');
     });
-    clearInterval(pulso); pulso = setInterval(() => rede && rede.enviar('ola', { pid }), 4000);
+    clearInterval(pulso); pulso = setInterval(() => rede && document.visibilityState !== 'hidden' && rede.enviar('ola', { pid }), 4000);
     clearTimeout(esperaTimer);
     esperaTimer = setTimeout(() => {
       if (!ultimo) { voltarEntrada(); erro('Não achei essa sala. Confira a senha na TV.'); }
     }, 7000);
   }
+
+  // Fechou a aba, trocou de app ou apagou a tela: avisa a TV na hora, para o tempo não esperar por este celular.
+  // Ao voltar, manda sinal na hora e a TV conta de novo como presente.
+  function avisarAusente() { try { if (rede) rede.enviar('ausente', { pid }); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') avisarAusente();
+    else if (rede) rede.enviar('ola', { pid });
+  });
+  window.addEventListener('pagehide', avisarAusente);
 
   function voltarEntrada() {
     if (rede) rede.sair(); rede = null; clearInterval(pulso);

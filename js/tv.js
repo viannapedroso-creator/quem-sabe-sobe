@@ -150,6 +150,11 @@
     if (Q.estaPausado() && ['votar', 'poder', 'assoc', 'responder'].includes(m.t)) return;
     switch (m.t) {
       case 'ola': break;
+      // Celular fechou a aba, trocou de app ou apagou a tela: fica ausente na hora (sem esperar 12 s sem sinal).
+      // Na sala não marca, para quem só trocou de app não sair da sala.
+      case 'ausente':
+        if (j && estado.fase !== 'sala') j.visto = 0;
+        break;
       case 'entrar': {
         const nome = Q.limparNome(m.nome);
         if (!m.pid || !nome) break;
@@ -179,7 +184,7 @@
         if (estado.fase === 'fim') {
           desenharDeNovo();
           // Todos pediram para jogar de novo: volta para a sala, onde dá para trocar de personagem
-          if (estado.jogadores.length >= 2 && estado.jogadores.every((x) => x.pronto)) voltarSala();
+          verificarDeNovo();
           break;
         }
         verificarInicio();
@@ -1291,10 +1296,16 @@
   function classificacao(venc) {
     return estado.jogadores.slice().sort((a, b) => (b === venc) - (a === venc) || b.deg - a.deg || (b.pontos || 0) - (a.pontos || 0));
   }
+  // Jogar de novo: basta os jogadores presentes (ausentes não seguram a partida)
+  function verificarDeNovo() {
+    if (estado.fase !== 'fim') return;
+    const on = estado.jogadores.filter(online);
+    if (on.length >= 2 && on.every((x) => x.pronto)) voltarSala();
+  }
   function desenharDeNovo() {
     const js = estado.jogadores, cl_ = (estado.d && estado.d.ordem) || js.map((j) => j.pid);
-    const n = js.filter((j) => j.pronto).length;
-    $('dnAv').innerHTML = cl_.map((pid) => { const j = js.find((x) => x.pid === pid); return j ? `<i class="${j.pronto ? 'ok' : ''}"><img src="${Q.img(j.char)}" alt="${Q.esc(j.nome)}"></i>` : ''; }).join('') + `<span id="dnN">${n}/${js.length}</span>`;
+    const n = js.filter((j) => j.pronto && online(j)).length, tot = js.filter(online).length;
+    $('dnAv').innerHTML = cl_.map((pid) => { const j = js.find((x) => x.pid === pid); return j ? `<i class="${j.pronto ? 'ok' : ''}"><img src="${Q.img(j.char)}" alt="${Q.esc(j.nome)}"></i>` : ''; }).join('') + `<span id="dnN">${n}/${tot}</span>`;
   }
   async function vitoria(venc, porLimite, vivo) {
     const js = estado.jogadores, vi = js.indexOf(venc);
@@ -1416,6 +1427,7 @@
         if (estado.jogadores.length !== antes) Q.sfx('sfx_sair');
         desenharSala();
       }
+      if (estado.fase === 'fim') { const dn = $('deNovoBox'); if (dn && !dn.classList.contains('oculto')) desenharDeNovo(); verificarDeNovo(); }
       enviarEstado();
     }, 3000);
   }
