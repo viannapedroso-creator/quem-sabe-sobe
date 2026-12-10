@@ -111,6 +111,15 @@
         <img src="${Q.img(p.id)}" alt=""><span>${tomado ? Q.esc(d.nome) : Q.esc(p.nome)}</span></button>`;
     }).join('');
   }
+  // Voltar para a primeira tela (corrigir nome ou senha): sai da sala na TV e libera o lugar
+  $('bVoltar').addEventListener('click', () => {
+    Q.sfx('sfx_toque'); vibrar(15);
+    const r = rede; rede = null; clearInterval(pulso); clearTimeout(esperaTimer);
+    if (r) Promise.resolve(r.enviar('sair', { pid })).catch(() => {}).then(() => r.sair());
+    ultimo = null; escolhendoDeNovo = false; erro('');
+    $('bEntrar').disabled = false; $('bEntrar').textContent = 'Entrar';
+    mostrar('entrar'); $('fNome').focus();
+  });
   $('grade').addEventListener('click', (e) => {
     const b = e.target.closest('.pc'); if (!b || b.disabled || !rede) return;
     Q.sfx('sfx_toque'); vibrar(20);
