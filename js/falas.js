@@ -18,7 +18,10 @@
     personagem: () => Q.PERSONAGENS.map((p) => p.id),
     poder: () => Q.PODERES.filter((p) => p.id !== 'espelho').map((p) => p.id),
     categoria: () => Object.keys(Q.CATEGORIAS),
-    rodada: () => intervalo(1, Q.RODADAS, [Q.RODADA_ASSOCIACAO]),
+    // Rodadas com pergunta nas duas partidas: completa (associação na 6) e rápida (associação na 4)
+    rodada: () => intervalo(1, Q.RODADAS),
+    perguntaDez: () => intervalo(1, Q.RODADAS, [Q.RODADA_ASSOCIACAO]),
+    perguntaSeis: () => intervalo(1, 6, [4]),
     pirPergunta: () => intervalo(1, 20),
     degrau: () => intervalo(1, 16),
     faltam: () => intervalo(2, 20)
@@ -57,7 +60,8 @@
     ['assoc_todos', 'fixas', 'Todo mundo respondeu! Vamos contar os pontos.'],
     ['assoc_tempo', 'fixas', 'Tempo esgotado! Vamos contar os pontos.'],
     // Pergunta e revelação
-    ['pergunta_de_dez', 'numeros', (r) => `Pergunta ${N(r)} de dez!`, ['rodada']],
+    ['pergunta_de_dez', 'numeros', (r) => `Pergunta ${N(r)} de dez!`, ['perguntaDez']],
+    ['pergunta_de_seis', 'numeros', (r) => `Pergunta ${N(r)} de seis!`, ['perguntaSeis']],
     ['resp_todos', 'fixas', 'Todo mundo respondeu!'],
     ['resp_tempo', 'fixas', 'Tempo esgotado!'],
     ['rev_vamos', 'fixas', 'Vamos ver quem acertou…'],

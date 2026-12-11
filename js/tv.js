@@ -10,7 +10,14 @@
   const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
   const params = new URLSearchParams(location.search);
   // Para testar mais rápido: ?rodadas=2 joga só as duas primeiras rodadas
-  const ULTIMA = Math.max(1, Math.min(Q.RODADAS, parseInt(params.get('rodadas'), 10) || Q.RODADAS));
+  const ULTIMA_TESTE = parseInt(params.get('rodadas'), 10) || 99;
+  // Tipo de partida, escolhido antes de criar a sala: rápida (5 perguntas + associação) ou completa (9 + associação)
+  const MODOS = {
+    rapida: { total: 6, assoc: 4, fala: 'pergunta_de_seis' },
+    completa: { total: Q.RODADAS, assoc: Q.RODADA_ASSOCIACAO, fala: 'pergunta_de_dez' }
+  };
+  let modo = MODOS.completa;
+  const lerModo = () => { const el = document.querySelector('input[name="modo"]:checked'); return MODOS[el && el.value] || MODOS.completa; };
   // Para testar uma rodada específica: ?inicio=6 começa direto na rodada 6
   const PRIMEIRA = Math.max(1, Math.min(Q.RODADAS + 1, parseInt(params.get('inicio'), 10) || 1)); // 11 = direto para a final
   const CHECK = '<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#1D2A4D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -296,6 +303,7 @@
     // 06 · A Coruja explica (só na primeira partida da sala: "eu só explico uma vez")
     // A partir da segunda partida da sala, as explicações são puladas
     pularExplicacoes = $('pularExp').checked || jaJogou;
+    modo = lerModo();
     if (!jaExplicou && !pularExplicacoes) {
       mudar('explica'); mostrar('explica');
       for (const f of ['explica_1', 'explica_2', 'explica_3', 'explica_4', 'explica_5']) { await diz(T(f)); if (!vivo()) return; }
@@ -307,13 +315,14 @@
     // Fase 1: só perguntas novas, com folga para cada categoria (9 rodadas)
     const banco = bancoFresco('fase1', 40).filter((p) => !usadas().has(p.id));
     let lider = null;
-    for (let r = PRIMEIRA; r <= ULTIMA && banco.length; r++) {
-      if (r === Q.RODADA_ASSOCIACAO) { lider = await associacao(r, lider, vivo); if (!vivo()) return; continue; } // rodada 6
+    const ultima = Math.max(1, Math.min(modo.total, ULTIMA_TESTE));
+    for (let r = PRIMEIRA; r <= ultima && banco.length; r++) {
+      if (r === modo.assoc) { lider = await associacao(r, lider, vivo); if (!vivo()) return; continue; } // rodada 6 (4 na rápida)
       const cat = await votacao(r, banco, vivo); if (!vivo()) return;
       const doCat = banco.filter((p) => p.cat === cat), q = sorteia(doCat);
       banco.splice(banco.indexOf(q), 1); marcarUsada(q.id);
       let efeitos = {};
-      if (!Q.RODADAS_SEM_PODER.includes(r)) {
+      if (r !== 1 && r !== modo.assoc) { // rodada 1 e a associação não têm poderes
         // Rodada 2 em diante: (só na primeira vez) a Coruja explica os poderes, escolha e lançamento
         if (!explicouPoderes && !pularExplicacoes) { await explicaPoderes(vivo); if (!vivo()) return; explicouPoderes = true; }
         const escolhas = await escolhaPoderes(r, cat, vivo); if (!vivo()) return;
@@ -704,7 +713,7 @@
     $('camera').style.transform = ''; $('mundo').style.transform = 'translateX(-1920px)';
     mudar('pontos'); mostrar('pergunta');
     const ordemTermino = (j) => { const o = d.terminou.indexOf(j.pid); return o < 0 ? 99 : o; };
-    return ranking(`depois da rodada ${r} de ${Q.RODADAS}`, antes, ganho, ordemTermino, liderAntes, vivo);
+    return ranking(`depois da rodada ${r} de ${modo.total}`, antes, ganho, ordemTermino, liderAntes, vivo);
   }
 
   // ---------- 11 · Pergunta ----------
@@ -746,13 +755,13 @@
     $('blocos').style.opacity = 1;
     const c = Q.categoria(q.cat);
     $('pCat').textContent = q.cat; $('pCat').style.background = c.sombra;
-    $('pNum').textContent = `Pergunta ${r} de ${Q.RODADAS}`;
+    $('pNum').textContent = `Pergunta ${r} de ${modo.total}`;
     $('pTexto').textContent = q.texto;
     desenharBlocos(); relogioPergunta(Q.TEMPO_RESPOSTA);
     mostrar('pergunta');
     desenharFigs(); marcarRespondeu();
     Q.sfx('sfx_pergunta');
-    await diz(T('pergunta_de_dez', r)); if (!vivo()) return;
+    await diz(T(modo.fala, r)); if (!vivo()) return;
     await diz(F.pergunta(q)); if (!vivo()) return;
 
     inicioPergunta = Q.agora(); d.aberta = true; d.prazo = inicioPergunta + Q.TEMPO_RESPOSTA;
@@ -895,7 +904,7 @@
     figs.forEach((f) => { f.style.opacity = 0; });
 
     const vel = (j) => (certos.indexOf(j) >= 0 ? certos.indexOf(j) : 99);
-    return ranking(`depois da pergunta ${r} de ${Q.RODADAS}`, antes, res.ganho, vel, liderAntes, vivo);
+    return ranking(`depois da pergunta ${r} de ${modo.total}`, antes, res.ganho, vel, liderAntes, vivo);
   }
 
   // Ranking (fim da tela 13): entra na ordem antiga, soma os pontos e reordena com setas
@@ -1433,5 +1442,8 @@
   }
 
   $('criar').addEventListener('click', () => { Q.sfx('sfx_toque'); criarSala(); });
+  // Lembra o último tipo de partida escolhido neste aparelho
+  try { const m = localStorage.getItem('qss_modo'); const el = m && document.querySelector(`input[name="modo"][value="${m}"]`); if (el) el.checked = true; } catch (e) {}
+  document.querySelectorAll('input[name="modo"]').forEach((el) => el.addEventListener('change', () => { Q.sfx('sfx_toque'); try { localStorage.setItem('qss_modo', el.value); } catch (e) {} }));
   if (!Q.configurado()) aviso('Falta configurar o Supabase em js/config.js');
 })();
