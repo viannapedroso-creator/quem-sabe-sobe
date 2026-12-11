@@ -17,7 +17,7 @@
     completa: { total: Q.RODADAS, assoc: Q.RODADA_ASSOCIACAO, fala: 'pergunta_de_dez' }
   };
   let modo = MODOS.completa;
-  const lerModo = () => { const el = document.querySelector('input[name="modo"]:checked'); return MODOS[el && el.value] || MODOS.completa; };
+  const lerModo = () => ($('partidaRapida').checked ? MODOS.rapida : MODOS.completa);
   // Para testar uma rodada específica: ?inicio=6 começa direto na rodada 6
   const PRIMEIRA = Math.max(1, Math.min(Q.RODADAS + 1, parseInt(params.get('inicio'), 10) || 1)); // 11 = direto para a final
   const CHECK = '<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#1D2A4D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1443,7 +1443,7 @@
 
   $('criar').addEventListener('click', () => { Q.sfx('sfx_toque'); criarSala(); });
   // Lembra o último tipo de partida escolhido neste aparelho
-  try { const m = localStorage.getItem('qss_modo'); const el = m && document.querySelector(`input[name="modo"][value="${m}"]`); if (el) el.checked = true; } catch (e) {}
-  document.querySelectorAll('input[name="modo"]').forEach((el) => el.addEventListener('change', () => { Q.sfx('sfx_toque'); try { localStorage.setItem('qss_modo', el.value); } catch (e) {} }));
+  try { $('partidaRapida').checked = localStorage.getItem('qss_modo') === 'rapida'; } catch (e) {}
+  $('partidaRapida').addEventListener('change', (e) => { try { localStorage.setItem('qss_modo', e.target.checked ? 'rapida' : 'completa'); } catch (er) {} });
   if (!Q.configurado()) aviso('Falta configurar o Supabase em js/config.js');
 })();
