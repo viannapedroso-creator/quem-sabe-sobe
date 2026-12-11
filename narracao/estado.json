@@ -15574,5 +15574,53 @@
   "modelo": "eleven_v4",
   "voz": "HReOQZPV9tH5iTEnSbGo",
   "em": "2026-11-28T20:07:28.015Z"
+ },
+ "rodada_6": {
+  "texto": "Rodada seis! Qual vai ser a categoria? Votem no celular!",
+  "enviado": "[excited] Rodada seis! Qual vai ser a categoria? Votem no celular!",
+  "arquivo": "numeros/rodada_6.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-12-11T14:25:45.869Z"
+ },
+ "pergunta_de_seis_1": {
+  "texto": "Pergunta um de seis!",
+  "enviado": "[excited] Pergunta um de seis!",
+  "arquivo": "numeros/pergunta_de_seis_1.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-12-11T14:25:47.205Z"
+ },
+ "pergunta_de_seis_2": {
+  "texto": "Pergunta dois de seis!",
+  "enviado": "[excited] Pergunta dois de seis!",
+  "arquivo": "numeros/pergunta_de_seis_2.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-12-11T14:25:48.075Z"
+ },
+ "pergunta_de_seis_3": {
+  "texto": "Pergunta três de seis!",
+  "enviado": "[excited] Pergunta três de seis!",
+  "arquivo": "numeros/pergunta_de_seis_3.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-12-11T14:25:49.290Z"
+ },
+ "pergunta_de_seis_5": {
+  "texto": "Pergunta cinco de seis!",
+  "enviado": "[excited] Pergunta cinco de seis!",
+  "arquivo": "numeros/pergunta_de_seis_5.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-12-11T14:25:50.472Z"
+ },
+ "pergunta_de_seis_6": {
+  "texto": "Pergunta seis de seis!",
+  "enviado": "[excited] Pergunta seis de seis!",
+  "arquivo": "numeros/pergunta_de_seis_6.mp3",
+  "modelo": "eleven_v4",
+  "voz": "HReOQZPV9tH5iTEnSbGo",
+  "em": "2026-12-11T14:25:51.531Z"
  }
 }

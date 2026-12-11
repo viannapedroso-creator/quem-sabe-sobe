@@ -23,6 +23,7 @@ rodada_2,numeros,"Rodada dois! Qual vai ser a categoria? Votem no celular!",66,s
 rodada_3,numeros,"Rodada três! Qual vai ser a categoria? Votem no celular!",66,sim,numeros/rodada_3.mp3
 rodada_4,numeros,"Rodada quatro! Qual vai ser a categoria? Votem no celular!",68,sim,numeros/rodada_4.mp3
 rodada_5,numeros,"Rodada cinco! Qual vai ser a categoria? Votem no celular!",67,sim,numeros/rodada_5.mp3
+rodada_6,numeros,"Rodada seis! Qual vai ser a categoria? Votem no celular!",66,sim,numeros/rodada_6.mp3
 rodada_7,numeros,"Rodada sete! Qual vai ser a categoria? Votem no celular!",66,sim,numeros/rodada_7.mp3
 rodada_8,numeros,"Rodada oito! Qual vai ser a categoria? Votem no celular!",66,sim,numeros/rodada_8.mp3
 rodada_9,numeros,"Rodada nove! Qual vai ser a categoria? Votem no celular!",66,sim,numeros/rodada_9.mp3
@@ -146,6 +147,11 @@ pergunta_de_dez_7,numeros,"Pergunta sete de dez!",31,sim,numeros/pergunta_de_dez
 pergunta_de_dez_8,numeros,"Pergunta oito de dez!",31,sim,numeros/pergunta_de_dez_8.mp3
 pergunta_de_dez_9,numeros,"Pergunta nove de dez!",31,sim,numeros/pergunta_de_dez_9.mp3
 pergunta_de_dez_10,numeros,"Pergunta dez de dez!",30,sim,numeros/pergunta_de_dez_10.mp3
+pergunta_de_seis_1,numeros,"Pergunta um de seis!",30,sim,numeros/pergunta_de_seis_1.mp3
+pergunta_de_seis_2,numeros,"Pergunta dois de seis!",32,sim,numeros/pergunta_de_seis_2.mp3
+pergunta_de_seis_3,numeros,"Pergunta três de seis!",32,sim,numeros/pergunta_de_seis_3.mp3
+pergunta_de_seis_5,numeros,"Pergunta cinco de seis!",33,sim,numeros/pergunta_de_seis_5.mp3
+pergunta_de_seis_6,numeros,"Pergunta seis de seis!",32,sim,numeros/pergunta_de_seis_6.mp3
 resp_todos,fixas,"Todo mundo respondeu!",29,sim,fixas/resp_todos.mp3
 resp_tempo,fixas,"Tempo esgotado!",27,sim,fixas/resp_tempo.mp3
 rev_vamos,fixas,"Vamos ver quem acertou…",33,sim,fixas/rev_vamos.mp3
