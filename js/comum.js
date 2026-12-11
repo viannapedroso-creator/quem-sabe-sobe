@@ -53,8 +53,10 @@
   let manifesto = null, tocando = null, vezVoz = 0;
   // iPad/iPhone: o Safari só deixa tocar um elemento de áudio que já tocou dentro de um toque na tela.
   // Por isso a voz e a música usam elementos fixos, liberados no primeiro toque (liberarAudio, mais abaixo).
-  const vozEl = new Audio(); vozEl.preload = 'auto';
-  const musEls = [new Audio(), new Audio()]; musEls.forEach((a) => { a.loop = true; a.preload = 'auto'; });
+  // (fora do navegador, como no gerador de áudios, não existe Audio)
+  const novoAudio = () => (typeof Audio !== 'undefined' ? new Audio() : { play: () => Promise.resolve(), pause() {}, getAttribute() { return null; }, removeAttribute() {}, paused: true });
+  const vozEl = novoAudio(); vozEl.preload = 'auto';
+  const musEls = [novoAudio(), novoAudio()]; musEls.forEach((a) => { a.loop = true; a.preload = 'auto'; });
   // iOS 17+: trata o jogo como reprodução de mídia, para tocar mesmo com o iPad no silencioso
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const chave = (t) => String(t).normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -274,7 +276,7 @@
     }
     if (somBloqueado) { somBloqueado = false; avisosSom.forEach((f) => { try { f(false); } catch (e) {} }); }
   }
-  ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, liberarAudio, true));
+  if (document.addEventListener) ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, liberarAudio, true));
 
   // ---------- Regras combinadas no quadro de telas ----------
   const TEMPO_RESPOSTA = 15000, TEMPO_VOTO = 15000, RODADAS = 10, RODADA_ASSOCIACAO = 6;
