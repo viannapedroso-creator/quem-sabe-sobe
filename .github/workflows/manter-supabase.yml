@@ -19,16 +19,18 @@ jobs:
           KEY=$(grep -oE "supabaseKey: *'[^']+'" js/config.js | sed -E "s/.*'([^']+)'/\1/")
           echo "Projeto: $URL"
           ok=0
-          # Tabela "ping" (consulta de verdade no banco). Veja o SQL no fim deste arquivo.
-          c=$(curl -s -o /tmp/r.txt -w '%{http_code}' "$URL/rest/v1/ping?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
-          echo "rest/v1/ping -> $c $(head -c 200 /tmp/r.txt)"; [ "$c" = "200" ] && ok=1
-          c=$(curl -s -o /dev/null -w '%{http_code}' "$URL/auth/v1/health" -H "apikey: $KEY")
-          echo "auth/v1/health -> $c"
-          c=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
-          echo "rest/v1/ -> $c"
+          # Tenta 3 vezes (falhas de rede passageiras), com 1 minuto entre as tentativas
+          for t in 1 2 3; do
+            c=$(curl -s -m 30 -o /tmp/r.txt -w '%{http_code}' "$URL/rest/v1/ping?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" || echo "sem-conexao")
+            echo "tentativa $t: rest/v1/ping -> $c $(head -c 120 /tmp/r.txt 2>/dev/null)"
+            if [ "$c" = "200" ]; then ok=1; break; fi
+            [ "$t" != "3" ] && sleep 60
+          done
           if [ "$ok" != "1" ]; then
-            echo "::warning::A consulta à tabela ping não respondeu 200. Se o projeto estiver pausado, restaure no painel do Supabase. Se a tabela não existir, rode o SQL do fim deste arquivo."
+            echo "::error::O Supabase não respondeu. Provavelmente o projeto foi pausado: restaure em supabase.com/dashboard. (Se a tabela ping não existir, rode o SQL do fim deste arquivo.)"
+            exit 1
           fi
+          echo "Supabase ativo."
 
 # SQL para criar a tabela ping (rodar uma vez no SQL Editor do Supabase):
 #   create table if not exists public.ping (id int primary key);
