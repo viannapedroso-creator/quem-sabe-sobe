@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=202612311443">
+<link rel="stylesheet" href="css/base.css?v=202612311446">
 <style>
 /* O palco tem 1920×1080 e é escalado para caber em qualquer TV ou monitor */
 #palco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
@@ -23,6 +23,11 @@
 .chaves .chave{width:100%;box-sizing:border-box;padding:10px 26px 10px 14px}
 .chave{display:flex;align-items:center;gap:18px;cursor:pointer;background:#FFFFFF;border-radius:22px;padding:14px 26px 14px 18px;box-shadow:0 6px 0 #D3E2F7;user-select:none}
 .chave input{position:absolute;opacity:0;width:1px;height:1px}
+.dica{position:relative;flex:none;margin-left:auto;width:36px;height:36px;border-radius:50%;background:#EAF1FB;color:#2F5FB8;font-family:Fredoka,sans-serif;font-weight:700;font-size:24px;line-height:36px;text-align:center;cursor:help}
+.dica:hover,.dica:focus-visible{background:#4F8DF7;color:#FFFFFF;outline:none}
+.balaoDica{position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%) translateX(-6px);width:380px;padding:16px 20px;border-radius:18px;background:#1D2A4D;color:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:22px;line-height:1.3;text-align:left;box-shadow:0 8px 24px rgba(29,42,77,.25);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s;z-index:20}
+.balaoDica::after{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);border:10px solid transparent;border-right-color:#1D2A4D}
+.dica:hover .balaoDica,.dica:focus-visible .balaoDica,.dica.aberta .balaoDica{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
 .chave.nivel{cursor:default;justify-content:space-between;padding:8px 8px 8px 22px}
 .nivel .segs{display:flex;gap:4px;background:#EAF1FB;border-radius:16px;padding:4px}
 .nivel .segs label{cursor:pointer;position:relative}
@@ -310,7 +315,7 @@ body.pausado *,body.pausado *::before,body.pausado *::after{animation-play-state
     <p class="sub">O quiz de festa onde quem sabe a resposta sobe a pirâmide.</p>
     <div class="acoes"><button id="criar" class="btn" type="button">Criar sala</button>
       <div class="chaves"><label class="chave" for="pularExp"><input id="pularExp" type="checkbox" role="switch"><span class="trilho" aria-hidden="true"><span class="bola"></span></span><span class="rot">Pular explicações<small>Para quem já sabe jogar</small></span></label>
-        <label class="chave" for="partidaRapida"><input id="partidaRapida" type="checkbox" role="switch"><span class="trilho" aria-hidden="true"><span class="bola"></span></span><span class="rot">Partida rápida</span></label>
+        <label class="chave" for="partidaRapida"><input id="partidaRapida" type="checkbox" role="switch"><span class="trilho" aria-hidden="true"><span class="bola"></span></span><span class="rot">Partida rápida</span><span class="dica" tabindex="0" role="button" aria-label="O que é a partida rápida?" aria-describedby="dicaRapida">?<span class="balaoDica" id="dicaRapida" role="tooltip">5 perguntas e a associação antes da pirâmide. A partida completa tem 9 perguntas e a associação.</span></span></label>
         <div class="chave nivel" role="radiogroup" aria-label="Dificuldade"><span class="rot">Dificuldade</span><span class="segs"><label><input type="radio" name="nivel" value="facil"><span>Fácil</span></label><label><input type="radio" name="nivel" value="medio" checked><span>Médio</span></label><label><input type="radio" name="nivel" value="dificil"><span>Difícil</span></label></span></div></div></div>
     <div class="coruja-viva coruja" role="img" aria-label="Coruja apresentadora" style="height:300px;width:239px"></div>
     <div class="balao">Olá! Eu sou a Coruja. Vamos montar a sala de jogo?</div>
@@ -546,16 +551,16 @@ body.pausado *,body.pausado *::before,body.pausado *::after{animation-play-state
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/config.js?v=202612311443"></script>
-<script src="js/comum.js?v=202612311443"></script>
-<script src="js/perguntas.js?v=202612311443"></script>
-<script src="js/associacao.js?v=202612311443"></script>
-<script src="js/piramide-pos.js?v=202612311443"></script>
-<script src="js/inuteis.js?v=202612311443"></script>
-<script src="js/rig-dados.js?v=202612311443"></script>
-<script src="js/rig.js?v=202612311443"></script>
-<script src="js/coruja.js?v=202612311443"></script>
-<script src="js/falas.js?v=202612311443"></script>
-<script src="js/tv.js?v=202612311443"></script>
+<script src="js/config.js?v=202612311446"></script>
+<script src="js/comum.js?v=202612311446"></script>
+<script src="js/perguntas.js?v=202612311446"></script>
+<script src="js/associacao.js?v=202612311446"></script>
+<script src="js/piramide-pos.js?v=202612311446"></script>
+<script src="js/inuteis.js?v=202612311446"></script>
+<script src="js/rig-dados.js?v=202612311446"></script>
+<script src="js/rig.js?v=202612311446"></script>
+<script src="js/coruja.js?v=202612311446"></script>
+<script src="js/falas.js?v=202612311446"></script>
+<script src="js/tv.js?v=202612311446"></script>
 </body>
 </html>

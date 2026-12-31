@@ -1456,6 +1456,9 @@
   // Lembra o último tipo de partida escolhido neste aparelho
   try { $('partidaRapida').checked = localStorage.getItem('qss_modo') === 'rapida'; } catch (e) {}
   document.querySelectorAll('input[name="nivel"]').forEach((el) => el.addEventListener('change', () => Q.sfx('sfx_toque')));
+  // Dica da partida rápida: clicar no "?" mostra/esconde a explicação sem ligar a chave
+  document.querySelectorAll('.dica').forEach((d) => d.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); d.classList.toggle('aberta'); }));
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dica')) document.querySelectorAll('.dica.aberta').forEach((d) => d.classList.remove('aberta')); });
   $('partidaRapida').addEventListener('change', (e) => { try { localStorage.setItem('qss_modo', e.target.checked ? 'rapida' : 'completa'); } catch (er) {} });
   if (!Q.configurado()) aviso('Falta configurar o Supabase em js/config.js');
 })();
