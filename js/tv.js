@@ -18,6 +18,16 @@
   };
   let modo = MODOS.completa;
   const lerModo = () => ($('partidaRapida').checked ? MODOS.rapida : MODOS.completa);
+  // Dificuldade (começa sempre no Médio). Usa o campo "dif" de cada pergunta:
+  // Fácil: fase 1 só com fáceis e pirâmide só com médias. Médio: como sempre (fase 1 com fáceis e médias,
+  // pirâmide com médias e difíceis). Difícil: fase 1 só com médias e pirâmide só com difíceis.
+  const NIVEIS = {
+    facil: { fase1: (p) => p.fase === 'fase1' && p.dif === 'Fácil', piramide: (p) => p.fase !== 'desempate' && p.dif === 'Média' },
+    medio: { fase1: 'fase1', piramide: 'piramide' },
+    dificil: { fase1: (p) => p.fase !== 'desempate' && p.dif === 'Média', piramide: (p) => p.fase === 'piramide' && p.dif === 'Difícil' }
+  };
+  let nivel = NIVEIS.medio;
+  const lerNivel = () => { const el = document.querySelector('input[name="nivel"]:checked'); return NIVEIS[el && el.value] || NIVEIS.medio; };
   // Para testar uma rodada específica: ?inicio=6 começa direto na rodada 6
   const PRIMEIRA = Math.max(1, Math.min(Q.RODADAS + 1, parseInt(params.get('inicio'), 10) || 1)); // 11 = direto para a final
   const CHECK = '<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#1D2A4D" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -62,7 +72,8 @@
   const marcarUsada = (id) => { try { const u = usadas(); u.add(id); localStorage.setItem(USADAS, JSON.stringify([...u])); } catch (e) {} };
   // Novas primeiro; se as novas não bastam, esquece as usadas daquela fase e recomeça
   function bancoFresco(fase, minimo) {
-    const todas = window.QSS_PERGUNTAS.filter((p) => p.fase === fase), u = usadas();
+    const filtro = typeof fase === 'function' ? fase : (p) => p.fase === fase;
+    const todas = window.QSS_PERGUNTAS.filter(filtro), u = usadas();
     let novas = todas.filter((p) => !u.has(p.id));
     if (novas.length < minimo) {
       try { localStorage.setItem(USADAS, JSON.stringify([...u].filter((id) => !todas.some((p) => p.id === id)))); } catch (e) {}
@@ -303,7 +314,7 @@
     // 06 · A Coruja explica (só na primeira partida da sala: "eu só explico uma vez")
     // A partir da segunda partida da sala, as explicações são puladas
     pularExplicacoes = $('pularExp').checked || jaJogou;
-    modo = lerModo();
+    modo = lerModo(); nivel = lerNivel();
     if (!jaExplicou && !pularExplicacoes) {
       mudar('explica'); mostrar('explica');
       for (const f of ['explica_1', 'explica_2', 'explica_3', 'explica_4', 'explica_5']) { await diz(T(f)); if (!vivo()) return; }
@@ -313,7 +324,7 @@
     }
 
     // Fase 1: só perguntas novas, com folga para cada categoria (9 rodadas)
-    const banco = bancoFresco('fase1', 40).filter((p) => !usadas().has(p.id));
+    const banco = bancoFresco(nivel.fase1, 40).filter((p) => !usadas().has(p.id));
     let lider = null;
     const ultima = Math.max(1, Math.min(modo.total, ULTIMA_TESTE));
     for (let r = PRIMEIRA; r <= ultima && banco.length; r++) {
@@ -1391,7 +1402,7 @@
     Q.musica('musica_piramide');
     const js = estado.jogadores;
     await transicao(vivo); if (!vivo()) return;
-    const banco = bancoFresco('piramide', 20);
+    const banco = bancoFresco(nivel.piramide, 20);
     const extra = bancoFresco('desempate', 4);
     const total = Math.min(20, banco.length, parseInt(params.get('pir'), 10) || 20); // ?pir=3 limita as perguntas (teste)
     let avisouFaltam = false, venc = null;
@@ -1444,6 +1455,7 @@
   $('criar').addEventListener('click', () => { Q.sfx('sfx_toque'); criarSala(); });
   // Lembra o último tipo de partida escolhido neste aparelho
   try { $('partidaRapida').checked = localStorage.getItem('qss_modo') === 'rapida'; } catch (e) {}
+  document.querySelectorAll('input[name="nivel"]').forEach((el) => el.addEventListener('change', () => Q.sfx('sfx_toque')));
   $('partidaRapida').addEventListener('change', (e) => { try { localStorage.setItem('qss_modo', e.target.checked ? 'rapida' : 'completa'); } catch (er) {} });
   if (!Q.configurado()) aviso('Falta configurar o Supabase em js/config.js');
 })();

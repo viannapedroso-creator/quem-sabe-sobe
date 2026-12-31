@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=202612111133">
+<link rel="stylesheet" href="css/base.css?v=202612311443">
 <style>
 /* O palco tem 1920×1080 e é escalado para caber em qualquer TV ou monitor */
 #palco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
@@ -16,13 +16,19 @@
   background-image:linear-gradient(90deg,transparent 0 120px,#FFEFB8 120px 240px,transparent 240px 360px,#D3F0C4 360px 480px,transparent 480px 600px,#FFDCC2 600px 720px);background-size:720px 200px}
 .tela{position:absolute;inset:0}
 /* Início */
-#inicio .logo{position:absolute;left:50%;top:170px;transform:translateX(-50%)}
-#inicio .sub{position:absolute;left:0;right:0;top:572px;text-align:center;font-size:34px;font-weight:800;color:var(--tinta2)}
-#inicio .acoes{position:absolute;left:0;right:0;top:676px;display:flex;align-items:center;justify-content:center;gap:34px}
-.chaves{display:flex;flex-direction:column;gap:12px}
+#inicio .logo{position:absolute;left:50%;top:128px;transform:translateX(-50%)}
+#inicio .sub{position:absolute;left:0;right:0;top:530px;text-align:center;font-size:34px;font-weight:800;color:var(--tinta2)}
+#inicio .acoes{position:absolute;left:0;right:0;top:626px;display:flex;align-items:center;justify-content:center;gap:34px}
+.chaves{display:flex;flex-direction:column;gap:10px}
 .chaves .chave{width:100%;box-sizing:border-box;padding:10px 26px 10px 14px}
 .chave{display:flex;align-items:center;gap:18px;cursor:pointer;background:#FFFFFF;border-radius:22px;padding:14px 26px 14px 18px;box-shadow:0 6px 0 #D3E2F7;user-select:none}
 .chave input{position:absolute;opacity:0;width:1px;height:1px}
+.chave.nivel{cursor:default;justify-content:space-between;padding:8px 8px 8px 22px}
+.nivel .segs{display:flex;gap:4px;background:#EAF1FB;border-radius:16px;padding:4px}
+.nivel .segs label{cursor:pointer;position:relative}
+.nivel .segs span{display:block;padding:7px 16px;border-radius:12px;font-family:Fredoka,sans-serif;font-weight:600;font-size:24px;color:var(--tinta2);transition:background .2s,color .2s}
+.nivel .segs input:checked + span{background:#4F8DF7;color:#FFFFFF;box-shadow:0 3px 0 #2F5FB8}
+.nivel .segs input:focus-visible + span{outline:4px solid #2F5FB8;outline-offset:2px}
 .chave .trilho{position:relative;width:86px;height:48px;border-radius:24px;background:#C9D6EA;transition:background .2s;flex:none}
 .chave .bola{position:absolute;left:5px;top:5px;width:38px;height:38px;border-radius:50%;background:#FFFFFF;box-shadow:0 3px 0 rgba(29,42,77,.18);transition:transform .2s}
 .chave input:checked + .trilho{background:#6CC24A}
@@ -304,7 +310,8 @@ body.pausado *,body.pausado *::before,body.pausado *::after{animation-play-state
     <p class="sub">O quiz de festa onde quem sabe a resposta sobe a pirâmide.</p>
     <div class="acoes"><button id="criar" class="btn" type="button">Criar sala</button>
       <div class="chaves"><label class="chave" for="pularExp"><input id="pularExp" type="checkbox" role="switch"><span class="trilho" aria-hidden="true"><span class="bola"></span></span><span class="rot">Pular explicações<small>Para quem já sabe jogar</small></span></label>
-        <label class="chave" for="partidaRapida"><input id="partidaRapida" type="checkbox" role="switch"><span class="trilho" aria-hidden="true"><span class="bola"></span></span><span class="rot">Partida rápida</span></label></div></div>
+        <label class="chave" for="partidaRapida"><input id="partidaRapida" type="checkbox" role="switch"><span class="trilho" aria-hidden="true"><span class="bola"></span></span><span class="rot">Partida rápida</span></label>
+        <div class="chave nivel" role="radiogroup" aria-label="Dificuldade"><span class="rot">Dificuldade</span><span class="segs"><label><input type="radio" name="nivel" value="facil"><span>Fácil</span></label><label><input type="radio" name="nivel" value="medio" checked><span>Médio</span></label><label><input type="radio" name="nivel" value="dificil"><span>Difícil</span></label></span></div></div></div>
     <div class="coruja-viva coruja" role="img" aria-label="Coruja apresentadora" style="height:300px;width:239px"></div>
     <div class="balao">Olá! Eu sou a Coruja. Vamos montar a sala de jogo?</div>
   </section>
@@ -539,16 +546,16 @@ body.pausado *,body.pausado *::before,body.pausado *::after{animation-play-state
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/config.js?v=202612111133"></script>
-<script src="js/comum.js?v=202612111133"></script>
-<script src="js/perguntas.js?v=202612111133"></script>
-<script src="js/associacao.js?v=202612111133"></script>
-<script src="js/piramide-pos.js?v=202612111133"></script>
-<script src="js/inuteis.js?v=202612111133"></script>
-<script src="js/rig-dados.js?v=202612111133"></script>
-<script src="js/rig.js?v=202612111133"></script>
-<script src="js/coruja.js?v=202612111133"></script>
-<script src="js/falas.js?v=202612111133"></script>
-<script src="js/tv.js?v=202612111133"></script>
+<script src="js/config.js?v=202612311443"></script>
+<script src="js/comum.js?v=202612311443"></script>
+<script src="js/perguntas.js?v=202612311443"></script>
+<script src="js/associacao.js?v=202612311443"></script>
+<script src="js/piramide-pos.js?v=202612311443"></script>
+<script src="js/inuteis.js?v=202612311443"></script>
+<script src="js/rig-dados.js?v=202612311443"></script>
+<script src="js/rig.js?v=202612311443"></script>
+<script src="js/coruja.js?v=202612311443"></script>
+<script src="js/falas.js?v=202612311443"></script>
+<script src="js/tv.js?v=202612311443"></script>
 </body>
 </html>
